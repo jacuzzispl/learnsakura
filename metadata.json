@@ -1,0 +1,6 @@
+{
+  "name": "Sakura",
+  "description": "One kanji at a time — JLPT N5–N1 Japanese kanji and vocabulary SRS studio with deterministic handwriting recognition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
