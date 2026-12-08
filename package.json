@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "start": "tsx server.ts",   
+    "start": "tsx server.ts",
     "build": "tsx scripts/buildKanjiSsg.ts && vite build",
     "ssg:build": "tsx scripts/buildKanjiSsg.ts",
     "preview": "vite preview",
@@ -33,6 +33,7 @@
     "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "react-is": "^19.3.1",
     "recharts": "^3.11.3",
     "three": "^0.187.0",
     "ts-fsrs": "^6.0.1",
