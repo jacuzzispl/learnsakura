@@ -33,9 +33,10 @@ import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/au
 import { cleanReadingsArray } from './src/types/kanji.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Simple in-memory sliding-window rate limiter for sensitive endpoints
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
