@@ -56,16 +56,17 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
         />
       </div>
 
-      {/* Top Bar: Borderless visible menu icon on top-right */}
+      {/* Top Bar: High-contrast frosted menu button on top-right */}
       <header className="relative z-10 mx-auto flex max-w-[1200px] items-center justify-end px-6 pt-7 md:px-14">
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="Open menu"
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 items-center justify-center bg-transparent text-[#DEDAD1] drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)] transition-colors duration-[var(--duration-feedback)] hover:text-[#ECE8E1]"
+          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius)] border border-[var(--line-strong)] bg-[#0B0B0C]/85 px-3.5 text-[14px] font-medium text-[var(--text)] shadow-[0_2px_14px_rgba(0,0,0,0.7)] backdrop-blur-md transition-colors duration-[var(--duration-feedback)] hover:border-[var(--accent)] hover:bg-[var(--surface-2)]/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          <Menu className="h-6 w-6" strokeWidth={2} />
+          <Menu className="h-4 w-4 shrink-0" strokeWidth={2} />
+          <span>Menu</span>
         </button>
       </header>
 
