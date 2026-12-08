@@ -1,11 +1,9 @@
 {
-  "projectId": "dulcet-cathode-ddrm3",
-  "appId": "1:305518343766:web:25af7e443d677093ac6df7",
-  "apiKey": "AIzaSyBdRCTu9NKZRr2aZtUasXtKdL57elIN6L0",
-  "authDomain": "dulcet-cathode-ddrm3.firebaseapp.com",
-  "storageBucket": "dulcet-cathode-ddrm3.firebasestorage.app",
-  "messagingSenderId": "305518343766",
-  "measurementId": "",
-  "oAuthClientId": "305518343766-ledbbehlbj52at794ps7k5clh51lp39j.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "apiKey": "AIzaSyAO7ZJhs10Ddb2q1OGQliEw1zikKg73QhU",
+  "authDomain": "sakura-8c9fb.firebaseapp.com",
+  "projectId": "sakura-8c9fb",
+  "storageBucket": "sakura-8c9fb.firebasestorage.app",
+  "messagingSenderId": "315275549987",
+  "appId": "1:315275549987:web:be73f882ef171395ad4096",
+  "measurementId": "G-7PCZ6PBCLD"
 }
