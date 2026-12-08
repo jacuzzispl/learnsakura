@@ -69,7 +69,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .shell-header {
-  max-width: 1140px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 28px 56px 0;
   display: flex;
@@ -81,6 +81,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .sakura-seal {
   display: inline-flex;
@@ -109,18 +111,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 24px;
   font-size: 14px;
 }
-.nav-link { color: var(--text-muted); transition: color 180ms ease; }
+.nav-link { color: var(--text-muted); transition: color 180ms ease; white-space: nowrap; }
 .nav-link:hover, .nav-link.is-current { color: var(--text); }
 .italic { font-style: italic; }
 
 .page-main {
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 48px 56px 80px;
+  padding: 44px 56px 80px;
 }
 @media (max-width: 768px) {
   .shell-header { padding: 20px 20px 0; }
-  .page-main { padding: 32px 20px 64px; }
+  .page-main { padding: 28px 20px 64px; }
 }
 
 .breadcrumb {
@@ -420,50 +422,207 @@ a.comp-link:hover { border-color: var(--line-strong); background: var(--surface-
 .prev-next .pn-char { font-family: var(--font-kanji); font-size: 20px; color: var(--text); }
 
 /* Library Index & Hub Pages */
-.lib-title { margin: 0; font-size: 34px; font-weight: 400; color: var(--text); }
-.lib-subtitle { margin: 8px 0 0; font-size: 17px; font-style: italic; color: var(--text-muted); }
-.hub-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-style: italic; color: var(--text-muted); }
-.hub-links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-
-.filter-bar {
-  margin-top: 28px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+.lib-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lib-title {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.lib-subtitle {
+  margin: 0;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.hub-links {
+  margin-top: 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 10px 24px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.hub-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.hub-label {
+  font-style: italic;
+  color: var(--text-muted);
+  opacity: 0.72;
+  margin-right: 2px;
+}
+.hub-links a {
+  transition: color 150ms ease;
+  white-space: nowrap;
+}
+.hub-links a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent);
+}
+
+.lib-toolbar {
+  margin-top: 26px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
 }
-.filter-input, .filter-select {
-  background: transparent;
+.search-field {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 8px 12px;
+  border-radius: 8px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.search-field:focus-within {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.filter-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 9px 12px 9px 36px;
   font-size: 14px;
   color: var(--text);
 }
-.filter-input { flex: 1; min-width: 220px; }
+.filter-input:focus { outline: none; }
 .filter-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+.filter-select, .filter-toggle-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.filter-select:hover, .filter-toggle-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
 .filter-select option { background: var(--surface); color: var(--text); }
-.lib-count { font-size: 14px; font-style: italic; color: var(--text-muted); margin-left: auto; }
+.filter-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+}
+.filter-toggle-btn.is-active,
+.filter-toggle-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.filter-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.filter-secondary {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.filter-secondary[hidden] { display: none; }
+.filter-reset-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-left: auto;
+  transition: color 150ms ease;
+}
+.filter-reset-btn:hover { color: var(--text); }
+.filter-reset-btn[hidden] { display: none; }
+
+.lib-meta-strip {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lib-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.lib-legend[hidden] { display: none; }
+.lib-legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  display: inline-block;
+}
 
 .kanji-grid {
-  margin-top: 28px;
+  margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 18px 12px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
 }
 .kanji-tile {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 6px;
+  justify-content: center;
+  padding: 18px 8px 14px;
   text-align: center;
-  border-radius: var(--radius);
-  transition: background-color 150ms ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.kanji-tile:hover { background: var(--surface); }
+.kanji-tile:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
 .k-char {
   font-family: var(--font-kanji);
   font-size: 34px;
@@ -472,31 +631,31 @@ a.comp-link:hover { border-color: var(--line-strong); background: var(--surface-
   color: var(--text);
 }
 .k-meaning {
-  margin-top: 6px;
+  margin-top: 8px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 13px;
   font-style: italic;
   color: var(--text-muted);
 }
 .k-dot {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 7px;
-  height: 7px;
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
+  background: var(--accent);
 }
-.k-dot-mastered { background: var(--accent); }
-.k-dot-learning { border: 1.5px solid var(--accent); }
-.k-dot-due { background: var(--text); }
-.k-status {
-  margin-top: 2px;
-  font-size: 14px;
+.lib-empty {
+  grid-column: 1 / -1;
+  padding: 48px 16px;
+  text-align: center;
+  font-size: 15px;
   font-style: italic;
-  color: var(--accent);
+  color: var(--text-muted);
 }
 
 .lib-pager {
@@ -507,18 +666,25 @@ a.comp-link:hover { border-color: var(--line-strong); background: var(--surface-
   gap: 20px;
 }
 .pager-btn {
-  background: transparent;
+  background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 7px 16px;
-  font-size: 14px;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13.5px;
   cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
-.pager-btn:disabled { opacity: 0.4; cursor: default; }
-.pager-info { font-size: 14px; font-style: italic; color: var(--text-muted); }
+.pager-btn:hover:not(:disabled):not(.is-disabled) { background: var(--surface-2); }
+.pager-btn:disabled, .pager-btn.is-disabled { opacity: 0.38; cursor: default; pointer-events: none; }
+.pager-info {
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
 .site-footer {
-  max-width: 1140px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 20px 56px 36px;
   border-top: 1px solid var(--line);
@@ -530,7 +696,10 @@ a.comp-link:hover { border-color: var(--line-strong); background: var(--surface-
   font-style: italic;
   color: var(--text-muted);
 }
-@media (max-width: 768px) { .site-footer { padding: 20px; } }
+@media (max-width: 768px) {
+  .site-footer { padding: 20px; }
+  .kanji-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+}
 
 @keyframes stroke-shake {
   0%, 100% { transform: translateX(0); opacity: 0.9; }
@@ -924,72 +1093,106 @@ function renderKanjiDetailPage(
 
 function renderLibraryIndexPage(allKanji: CompiledKanji[]): string {
   const firstPage = allKanji.slice(0, 120);
+  const totalPages = Math.max(1, Math.ceil(allKanji.length / 120));
   const themes = Array.from(new Set(allKanji.map((k) => k.theme))).sort();
 
   const bodyHtml = `
-    <header>
+    <header class="lib-header">
       <h1 class="lib-title">Kanji Library</h1>
-      <p class="lib-subtitle">All ${allKanji.length.toLocaleString()} official jōyō kanji — search by meaning, kana, or romaji.</p>
-      <div class="hub-links">
-        <span>JLPT:</span>
-        ${(['N5', 'N4', 'N3', 'N2', 'N1'] as const)
-          .map((l) => `<a href="/kanji/jlpt/${l.toLowerCase()}">${l}</a>`)
-          .join('')}
-        <span style="margin-left: 12px;">Grade:</span>
-        ${[1, 2, 3, 4, 5, 6, 8]
-          .map((g) => `<a href="/kanji/grade/${g}">${g === 8 ? 'Secondary' : `Grade ${g}`}</a>`)
-          .join('')}
+      <p class="lib-subtitle">All ${allKanji.length.toLocaleString()} official jōyō kanji — search by character, meaning, kana, or romaji.</p>
+      <div class="hub-links" aria-label="Browse collections">
+        <div class="hub-group">
+          <span class="hub-label">JLPT</span>
+          ${(['N5', 'N4', 'N3', 'N2', 'N1'] as const)
+            .map((l) => `<a href="/kanji/jlpt/${l.toLowerCase()}">${l}</a>`)
+            .join('')}
+        </div>
+        <div class="hub-group">
+          <span class="hub-label">Grade</span>
+          ${[1, 2, 3, 4, 5, 6, 8]
+            .map((g) => `<a href="/kanji/grade/${g}">${g === 8 ? 'Secondary' : g}</a>`)
+            .join('')}
+        </div>
       </div>
     </header>
 
     <section id="kanji-library-app" aria-label="Kanji search and directory">
-      <div class="filter-bar">
-        <input id="lib-search" type="search" placeholder="Search kanji, meaning, on'yomi, kun'yomi or romaji..." aria-label="Search kanji" class="filter-input" />
-        <select id="lib-jlpt" aria-label="Filter by JLPT level" class="filter-select">
-          <option value="all">All JLPT</option>
-          <option value="N5">N5</option>
-          <option value="N4">N4</option>
-          <option value="N3">N3</option>
-          <option value="N2">N2</option>
-          <option value="N1">N1</option>
-          <option value="none">Non-JLPT jōyō</option>
-        </select>
-        <select id="lib-grade" aria-label="Filter by school grade" class="filter-select">
-          <option value="all">All grades</option>
-          <option value="1">Grade 1</option>
-          <option value="2">Grade 2</option>
-          <option value="3">Grade 3</option>
-          <option value="4">Grade 4</option>
-          <option value="5">Grade 5</option>
-          <option value="6">Grade 6</option>
-          <option value="8">Secondary (8)</option>
-        </select>
-        <select id="lib-theme" aria-label="Filter by theme" class="filter-select">
-          <option value="all">All themes</option>
-          ${themes.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
-        </select>
-        <select id="lib-strokes" aria-label="Filter by stroke count" class="filter-select">
-          <option value="all">Any strokes</option>
-          <option value="1-4">1–4 strokes</option>
-          <option value="5-8">5–8 strokes</option>
-          <option value="9-12">9–12 strokes</option>
-          <option value="13+">13+ strokes</option>
-        </select>
-        <span id="lib-status-wrap" hidden>
-          <select id="lib-status" aria-label="Filter by learning status" class="filter-select">
-            <option value="all">All statuses</option>
-            <option value="due">Due</option>
-            <option value="learning">Learning</option>
-            <option value="mastered">Mastered</option>
-            <option value="new">New</option>
+      <div class="lib-toolbar">
+        <div class="filter-bar">
+          <div class="search-field">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="lib-search" type="search" placeholder="Search kanji, meaning, reading, or romaji..." aria-label="Search kanji" class="filter-input" />
+          </div>
+          <select id="lib-jlpt" aria-label="Filter by JLPT level" class="filter-select">
+            <option value="all">All JLPT</option>
+            <option value="N5">N5</option>
+            <option value="N4">N4</option>
+            <option value="N3">N3</option>
+            <option value="N2">N2</option>
+            <option value="N1">N1</option>
+            <option value="none">Non-JLPT jōyō</option>
           </select>
+          <select id="lib-sort" aria-label="Sort kanji" class="filter-select">
+            <option value="jlpt">Sort: JLPT order</option>
+            <option value="strokes">Sort: Stroke count</option>
+            <option value="freq">Sort: Frequency</option>
+          </select>
+          <button type="button" id="lib-more-toggle" aria-expanded="false" aria-controls="lib-more-filters" class="filter-toggle-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span id="lib-more-label">Filters</span>
+            <span id="lib-more-dot" class="filter-toggle-dot" hidden></span>
+          </button>
+        </div>
+
+        <div id="lib-more-filters" class="filter-secondary" hidden>
+          <select id="lib-grade" aria-label="Filter by school grade" class="filter-select">
+            <option value="all">All grades</option>
+            <option value="1">Grade 1</option>
+            <option value="2">Grade 2</option>
+            <option value="3">Grade 3</option>
+            <option value="4">Grade 4</option>
+            <option value="5">Grade 5</option>
+            <option value="6">Grade 6</option>
+            <option value="8">Secondary (8)</option>
+          </select>
+          <select id="lib-theme" aria-label="Filter by theme" class="filter-select">
+            <option value="all">All themes</option>
+            ${themes.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+          </select>
+          <select id="lib-strokes" aria-label="Filter by stroke count" class="filter-select">
+            <option value="all">Any strokes</option>
+            <option value="1-4">1–4 strokes</option>
+            <option value="5-8">5–8 strokes</option>
+            <option value="9-12">9–12 strokes</option>
+            <option value="13+">13+ strokes</option>
+          </select>
+          <span id="lib-status-wrap" hidden>
+            <select id="lib-status" aria-label="Filter by learning status" class="filter-select">
+              <option value="all">All statuses</option>
+              <option value="learned">Learned</option>
+              <option value="due">Due</option>
+              <option value="learning">Learning</option>
+              <option value="mastered">Mastered</option>
+              <option value="new">Not learned</option>
+            </select>
+          </span>
+          <button type="button" id="lib-reset" class="filter-reset-btn" hidden>Reset filters</button>
+        </div>
+      </div>
+
+      <div class="lib-meta-strip">
+        <span id="lib-count">${allKanji.length.toLocaleString()} kanji</span>
+        <span id="lib-legend" class="lib-legend" hidden>
+          <span class="lib-legend-dot" aria-hidden="true"></span>
+          <span id="lib-legend-text">Learned</span>
         </span>
-        <select id="lib-sort" aria-label="Sort kanji" class="filter-select">
-          <option value="jlpt">Sort: JLPT order</option>
-          <option value="strokes">Sort: Stroke count</option>
-          <option value="freq">Sort: Newspaper frequency</option>
-        </select>
-        <span id="lib-count" class="lib-count">${allKanji.length} kanji</span>
       </div>
 
       <div id="kanji-library-grid" class="kanji-grid">
@@ -1004,8 +1207,9 @@ function renderLibraryIndexPage(allKanji: CompiledKanji[]): string {
       </div>
 
       <div id="lib-pager" class="lib-pager">
-        <a href="/kanji?page=2" class="pager-btn">Next page</a>
-        <span class="pager-info">Showing 1–120 of ${allKanji.length}</span>
+        <span class="pager-btn is-disabled" aria-disabled="true">Previous</span>
+        <span class="pager-info">Page 1 of ${totalPages}</span>
+        <a href="/kanji?page=2" class="pager-btn">Next</a>
       </div>
     </section>
   `;
@@ -1046,21 +1250,37 @@ function renderHubPage(opts: {
       <span>${escapeHtml(opts.crumbName)}</span>
     </nav>
 
-    <header>
+    <header class="lib-header">
       <h1 class="lib-title">${escapeHtml(opts.heading)}</h1>
       <p class="lib-subtitle">${escapeHtml(opts.subtitle)}</p>
-      <div class="hub-links">
-        <a href="/kanji">← All 2,136 jōyō kanji</a>
-        ${(['N5', 'N4', 'N3', 'N2', 'N1'] as const)
-          .map((l) => `<a href="/kanji/jlpt/${l.toLowerCase()}">${l}</a>`)
-          .join('')}
-        ${[1, 2, 3, 4, 5, 6, 8]
-          .map((g) => `<a href="/kanji/grade/${g}">${g === 8 ? 'Secondary' : `Grade ${g}`}</a>`)
-          .join('')}
+      <div class="hub-links" aria-label="Browse collections">
+        <div class="hub-group">
+          <a href="/kanji">← All jōyō</a>
+        </div>
+        <div class="hub-group">
+          <span class="hub-label">JLPT</span>
+          ${(['N5', 'N4', 'N3', 'N2', 'N1'] as const)
+            .map((l) => `<a href="/kanji/jlpt/${l.toLowerCase()}">${l}</a>`)
+            .join('')}
+        </div>
+        <div class="hub-group">
+          <span class="hub-label">Grade</span>
+          ${[1, 2, 3, 4, 5, 6, 8]
+            .map((g) => `<a href="/kanji/grade/${g}">${g === 8 ? 'Secondary' : g}</a>`)
+            .join('')}
+        </div>
       </div>
     </header>
 
-    <div class="kanji-grid" id="kanji-library-grid" style="margin-top: 36px;">
+    <div class="lib-meta-strip">
+      <span>${opts.kanjiItems.length.toLocaleString()} kanji</span>
+      <span id="lib-legend" class="lib-legend" hidden>
+        <span class="lib-legend-dot" aria-hidden="true"></span>
+        <span id="lib-legend-text">Learned</span>
+      </span>
+    </div>
+
+    <div class="kanji-grid" id="kanji-library-grid">
       ${opts.kanjiItems
         .map(
           (k) => `<a href="/kanji/${encodeURIComponent(k.character)}" class="kanji-tile">

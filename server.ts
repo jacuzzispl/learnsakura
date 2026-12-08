@@ -36,7 +36,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
-app.set('trust proxy', 1);
 
 // Simple in-memory sliding-window rate limiter for sensitive endpoints
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -1178,9 +1177,7 @@ async function startServer() {
   };
 
   if (!fs.existsSync(ssgDoneSentinel)) {
-    setImmediate(() => {
-      void ensureSsgReady();
-    });
+    // Triggered after app.listen binds port 3000 below
   }
 
   // Ensure SSG assets are ready when static library/SEO paths are requested before background build finishes
@@ -1221,7 +1218,7 @@ async function startServer() {
   });
 
   app.get('/kanji/jlpt/:level', (req, res, next) => {
-    const level = path.basename(req.params.level);
+    const level = path.basename(req.params.level).toLowerCase();
     const htmlPath = path.join(ssgPath, 'kanji', 'jlpt', level, 'index.html');
     if (!fs.existsSync(htmlPath)) return next();
     res.sendFile(htmlPath);
@@ -1250,6 +1247,25 @@ async function startServer() {
   // Serve pre-generated SSG assets (/sitemap.xml, /robots.txt, /kanji-index.json, /kanji-island.js)
   app.use(express.static(ssgPath, { extensions: ['html'], redirect: false }));
 
+  // Never fall through unmatched /api, /kanji, or /credits requests to the SPA Hero fallback
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
+  app.use('/kanji', (_req, res) => {
+    const fallback = path.join(ssgPath, 'kanji', 'index.html');
+    if (fs.existsSync(fallback)) {
+      return res.status(404).sendFile(fallback);
+    }
+    return res.status(404).send('Kanji page not found.');
+  });
+  app.use('/credits', (_req, res) => {
+    const fallback = path.join(ssgPath, 'credits', 'index.html');
+    if (fs.existsSync(fallback)) {
+      return res.sendFile(fallback);
+    }
+    return res.status(404).send('Credits page not found.');
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -1259,7 +1275,20 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders(res, filePath) {
+          const base = path.basename(filePath);
+          if (
+            base === 'sw.js' ||
+            base === 'registerSW.js' ||
+            base.startsWith('workbox-')
+          ) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
@@ -1267,6 +1296,11 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Sakura Kanji server listening on http://0.0.0.0:${PORT}`);
+    if (!fs.existsSync(ssgDoneSentinel)) {
+      setImmediate(() => {
+        void ensureSsgReady();
+      });
+    }
   });
 }
 

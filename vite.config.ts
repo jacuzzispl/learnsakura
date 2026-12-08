@@ -49,6 +49,16 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/Screenshot_*.png', '**/dist-ssg/**'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+          navigateFallbackDenylist: [
+            /^\/kanji(?:\/|$)/,
+            /^\/credits(?:\/|$)/,
+            /^\/api(?:\/|$)/,
+            /^\/__\//,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
+            /^\/kanji-index\.json$/,
+            /^\/kanji-island\.js$/,
+          ],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

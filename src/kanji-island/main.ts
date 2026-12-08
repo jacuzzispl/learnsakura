@@ -639,12 +639,12 @@ function initWritingPractice(payload: KanjiPagePayload) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Library Index Live Filtering (/kanji)
+// 4. Library Index Live Filtering (/kanji & hub grids)
 // ---------------------------------------------------------------------------
 function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
   const root = document.getElementById('kanji-library-app');
   const grid = document.getElementById('kanji-library-grid');
-  if (!root || !grid) return;
+  if (!grid) return;
 
   const searchInput = document.getElementById('lib-search') as HTMLInputElement | null;
   const jlptSelect = document.getElementById('lib-jlpt') as HTMLSelectElement | null;
@@ -656,6 +656,13 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
   const sortSelect = document.getElementById('lib-sort') as HTMLSelectElement | null;
   const countEl = document.getElementById('lib-count');
   const pagerEl = document.getElementById('lib-pager');
+  const moreToggleBtn = document.getElementById('lib-more-toggle') as HTMLButtonElement | null;
+  const moreLabelEl = document.getElementById('lib-more-label');
+  const moreDotEl = document.getElementById('lib-more-dot');
+  const morePanelEl = document.getElementById('lib-more-filters');
+  const resetBtn = document.getElementById('lib-reset') as HTMLButtonElement | null;
+  const legendEl = document.getElementById('lib-legend');
+  const legendTextEl = document.getElementById('lib-legend-text');
 
   let indexData: IndexItem[] | null = null;
   let currentSkillMap = userSkillMap;
@@ -663,6 +670,54 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
 
   if (statusWrap && currentSkillMap) {
     statusWrap.hidden = false;
+  }
+
+  const syncLegend = (skillMap: LearnedCharMap | null) => {
+    if (!legendEl) return;
+    if (!skillMap) {
+      legendEl.hidden = true;
+      return;
+    }
+    let learnedCount = 0;
+    for (const v of skillMap.byChar.values()) {
+      if (v.learned) learnedCount += 1;
+    }
+    legendEl.hidden = false;
+    if (legendTextEl) {
+      legendTextEl.textContent =
+        learnedCount > 0 ? `${learnedCount.toLocaleString()} learned` : 'Learned';
+    }
+  };
+
+  const decorateVisibleTiles = (skillMap: LearnedCharMap) => {
+    grid.querySelectorAll<HTMLAnchorElement>('.kanji-tile').forEach((tile) => {
+      const ch = tile.querySelector('.k-char')?.textContent?.trim();
+      if (!ch) return;
+      const st = skillMap.byChar.get(ch);
+      const existingDot = tile.querySelector('.k-dot');
+      if (st?.learned) {
+        if (!existingDot) {
+          const dot = document.createElement('span');
+          dot.className = 'k-dot';
+          dot.setAttribute('aria-label', 'Learned');
+          dot.setAttribute('title', 'Learned');
+          tile.prepend(dot);
+        }
+      } else if (existingDot) {
+        existingDot.remove();
+      }
+    });
+    syncLegend(skillMap);
+  };
+
+  // Hub pages (/kanji/jlpt/*, /kanji/grade/*) only have #kanji-library-grid without #kanji-library-app
+  if (!root) {
+    return {
+      updateUserSkills(nextMap: LearnedCharMap) {
+        currentSkillMap = nextMap;
+        decorateVisibleTiles(nextMap);
+      },
+    };
   }
 
   const updateMetaRobots = (isFilteredOrPaged: boolean) => {
@@ -678,6 +733,45 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
       meta.content = 'index,follow';
     }
   };
+
+  const syncSecondaryFilterBadge = () => {
+    const activeSecondary = [
+      gradeSelect && gradeSelect.value !== 'all',
+      themeSelect && themeSelect.value !== 'all',
+      strokesSelect && strokesSelect.value !== 'all',
+      statusSelect && statusSelect.value !== 'all',
+    ].filter(Boolean).length;
+
+    if (moreLabelEl) {
+      moreLabelEl.textContent = activeSecondary > 0 ? `Filters (${activeSecondary})` : 'Filters';
+    }
+    if (moreDotEl) {
+      moreDotEl.hidden = activeSecondary === 0;
+    }
+    if (moreToggleBtn) {
+      moreToggleBtn.classList.toggle('is-active', activeSecondary > 0);
+    }
+
+    const anyFilterActive =
+      Boolean((searchInput?.value ?? '').trim()) ||
+      (jlptSelect?.value ?? 'all') !== 'all' ||
+      (sortSelect?.value ?? 'jlpt') !== 'jlpt' ||
+      activeSecondary > 0;
+    if (resetBtn) {
+      resetBtn.hidden = !anyFilterActive;
+    }
+  };
+
+  const setMoreOpen = (open: boolean) => {
+    if (!morePanelEl || !moreToggleBtn) return;
+    morePanelEl.hidden = !open;
+    moreToggleBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  moreToggleBtn?.addEventListener('click', () => {
+    if (!morePanelEl) return;
+    setMoreOpen(Boolean(morePanelEl.hidden));
+  });
 
   const ensureData = async (): Promise<IndexItem[]> => {
     if (indexData) return indexData;
@@ -696,6 +790,8 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
     const sort = sortSelect?.value ?? 'jlpt';
     const urlParams = new URLSearchParams(window.location.search);
     const page = Math.max(1, parseInt(urlParams.get('page') || '1', 10) || 1);
+
+    syncSecondaryFilterBadge();
 
     const hasActiveFilter =
       Boolean(q) ||
@@ -739,8 +835,13 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
         if (strokes === '13+' && it.strokes < 13) return false;
       }
       if (status !== 'all' && currentSkillMap) {
-        const st = currentSkillMap.byChar.get(it.c)?.status ?? 'new';
-        if (st !== status) return false;
+        const entry = currentSkillMap.byChar.get(it.c);
+        if (status === 'learned') {
+          if (!entry?.learned) return false;
+        } else {
+          const st = entry?.status ?? 'new';
+          if (st !== status) return false;
+        }
       }
       if (q) {
         const hit =
@@ -766,23 +867,28 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
     const slice = filtered.slice(start, start + PAGE_SIZE);
 
     if (countEl) {
-      countEl.textContent = `${filtered.length} kanji`;
+      countEl.textContent = `${filtered.length.toLocaleString()} kanji`;
     }
 
-    grid.innerHTML = slice
-      .map((it) => {
-        const userSt = currentSkillMap?.byChar.get(it.c);
-        const dotHtml =
-          userSt && userSt.status !== 'new'
-            ? `<span class="k-dot k-dot-${userSt.status}" aria-label="${userSt.status}"></span><span class="k-status">${userSt.status}</span>`
+    if (slice.length === 0) {
+      grid.innerHTML = `<div class="lib-empty">No kanji match those filters.</div>`;
+    } else {
+      grid.innerHTML = slice
+        .map((it) => {
+          const userSt = currentSkillMap?.byChar.get(it.c);
+          const dotHtml = userSt?.learned
+            ? `<span class="k-dot" aria-label="Learned" title="Learned"></span>`
             : '';
-        return `<a href="/kanji/${encodeURIComponent(it.c)}" class="kanji-tile">
-          ${dotHtml}
-          <span class="k-char">${it.c}</span>
-          <span class="k-meaning">${it.m}</span>
-        </a>`;
-      })
-      .join('');
+          return `<a href="/kanji/${encodeURIComponent(it.c)}" class="kanji-tile">
+            ${dotHtml}
+            <span class="k-char">${it.c}</span>
+            <span class="k-meaning">${it.m}</span>
+          </a>`;
+        })
+        .join('');
+    }
+
+    syncLegend(currentSkillMap);
 
     if (pagerEl) {
       if (totalPages <= 1) {
@@ -818,6 +924,16 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
   if (strokesSelect && initialParams.get('strokes')) strokesSelect.value = initialParams.get('strokes')!;
   if (sortSelect && initialParams.get('sort')) sortSelect.value = initialParams.get('sort')!;
 
+  if (
+    initialParams.get('grade') ||
+    initialParams.get('theme') ||
+    initialParams.get('strokes') ||
+    initialParams.get('status')
+  ) {
+    setMoreOpen(true);
+  }
+  syncSecondaryFilterBadge();
+
   const onControlChange = () => {
     const np = new URLSearchParams(window.location.search);
     np.delete('page');
@@ -834,6 +950,18 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
   statusSelect?.addEventListener('change', onControlChange);
   sortSelect?.addEventListener('change', onControlChange);
 
+  resetBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    if (jlptSelect) jlptSelect.value = 'all';
+    if (gradeSelect) gradeSelect.value = 'all';
+    if (themeSelect) themeSelect.value = 'all';
+    if (strokesSelect) strokesSelect.value = 'all';
+    if (statusSelect) statusSelect.value = 'all';
+    if (sortSelect) sortSelect.value = 'jlpt';
+    window.history.replaceState(null, '', '/kanji');
+    applyFilter(false);
+  });
+
   if (initialParams.toString().length > 0) {
     applyFilter(false);
   }
@@ -844,26 +972,13 @@ function initLibraryIndex(userSkillMap: LearnedCharMap | null) {
       if (statusWrap) statusWrap.hidden = false;
       if (statusSelect && initialParams.get('status')) {
         statusSelect.value = initialParams.get('status')!;
+        setMoreOpen(true);
       }
+      syncSecondaryFilterBadge();
       if (indexData || initialParams.toString().length > 0) {
         applyFilter(false);
       } else {
-        grid.querySelectorAll<HTMLAnchorElement>('.kanji-tile').forEach((tile) => {
-          const ch = tile.querySelector('.k-char')?.textContent?.trim();
-          if (!ch) return;
-          const st = nextMap.byChar.get(ch);
-          if (!st || st.status === 'new') return;
-          if (!tile.querySelector('.k-dot')) {
-            const dot = document.createElement('span');
-            dot.className = `k-dot k-dot-${st.status}`;
-            dot.setAttribute('aria-label', st.status);
-            tile.prepend(dot);
-            const label = document.createElement('span');
-            label.className = 'k-status';
-            label.textContent = st.status;
-            tile.appendChild(label);
-          }
-        });
+        decorateVisibleTiles(nextMap);
       }
     },
   };
@@ -937,10 +1052,11 @@ function initAuthHydration(
       >();
 
       for (const [ch, kSkills] of skillsByChar.entries()) {
-        const isDue = kSkills.some((s) => new Date(s.due).getTime() <= nowMs);
+        const anyActive = kSkills.some((s) => s.status !== 'new');
+        const isDue =
+          anyActive && kSkills.some((s) => new Date(s.due).getTime() <= nowMs);
         const allMastered =
           kSkills.length >= 3 && kSkills.every((s) => s.status === 'mastered');
-        const anyActive = kSkills.some((s) => s.status !== 'new');
         const st: 'new' | 'learning' | 'mastered' | 'due' = isDue
           ? 'due'
           : allMastered
