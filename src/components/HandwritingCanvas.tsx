@@ -103,34 +103,79 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
     };
   }, [kanji.strokesSvg, activeStrokeIdx, stage, totalStrokes]);
 
-  const isInsideCanvas = useCallback((clientX: number, clientY: number): boolean => {
+  const clientToViewBox = useCallback(
+    (clientX: number, clientY: number): { x: number; y: number; inside: boolean } | null => {
+      const el = svgRef.current;
+      if (!el) return null;
+      const ctm = typeof el.getScreenCTM === 'function' ? el.getScreenCTM() : null;
+      if (ctm && typeof DOMPoint !== 'undefined') {
+        try {
+          const vbPt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+          const inside =
+            vbPt.x >= 0 &&
+            vbPt.x <= CANVAS_VIEWBOX &&
+            vbPt.y >= 0 &&
+            vbPt.y <= CANVAS_VIEWBOX;
+          return {
+            x: Math.max(0, Math.min(CANVAS_VIEWBOX, vbPt.x)),
+            y: Math.max(0, Math.min(CANVAS_VIEWBOX, vbPt.y)),
+            inside,
+          };
+        } catch {
+          // Fall back to bounding box below if CTM is singular
+        }
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      const inside =
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom;
+      return {
+        x: Math.max(0, Math.min(CANVAS_VIEWBOX, ((clientX - rect.left) / rect.width) * CANVAS_VIEWBOX)),
+        y: Math.max(0, Math.min(CANVAS_VIEWBOX, ((clientY - rect.top) / rect.height) * CANVAS_VIEWBOX)),
+        inside,
+      };
+    },
+    []
+  );
+
+  const isInsideCanvas = useCallback(
+    (clientX: number, clientY: number): boolean => {
+      return Boolean(clientToViewBox(clientX, clientY)?.inside);
+    },
+    [clientToViewBox]
+  );
+
+  const getCanvasPixelSize = useCallback((): number => {
     const el = svgRef.current;
-    if (!el) return false;
-    const rect = el.getBoundingClientRect();
-    return (
-      clientX >= rect.left &&
-      clientX <= rect.right &&
-      clientY >= rect.top &&
-      clientY <= rect.bottom
-    );
+    if (!el) return 320;
+    return el.clientWidth || el.getBoundingClientRect().width || 320;
   }, []);
 
-  const getLocalPoint = useCallback((clientX: number, clientY: number): Point => {
-    const el = svgRef.current;
-    if (!el) return { x: 0, y: 0 };
-    const rect = el.getBoundingClientRect();
-    return {
-      x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
-      y: Math.max(0, Math.min(rect.height, clientY - rect.top)),
-    };
-  }, []);
+  const getLocalPoint = useCallback(
+    (clientX: number, clientY: number): Point => {
+      const vb = clientToViewBox(clientX, clientY);
+      if (!vb) return { x: 0, y: 0 };
+      const size = getCanvasPixelSize();
+      const pxPerVb = size / CANVAS_VIEWBOX;
+      return {
+        x: vb.x * pxPerVb,
+        y: vb.y * pxPerVb,
+      };
+    },
+    [clientToViewBox, getCanvasPixelSize]
+  );
 
-  const toViewBoxPoints = useCallback((pts: Point[]): Point[] => {
-    const el = svgRef.current;
-    const size = el?.getBoundingClientRect().width || 320;
-    const scale = CANVAS_VIEWBOX / size;
-    return pts.map((p) => ({ x: p.x * scale, y: p.y * scale }));
-  }, []);
+  const toViewBoxPoints = useCallback(
+    (pts: Point[]): Point[] => {
+      const size = getCanvasPixelSize();
+      const scale = CANVAS_VIEWBOX / size;
+      return pts.map((p) => ({ x: p.x * scale, y: p.y * scale }));
+    },
+    [getCanvasPixelSize]
+  );
 
   const beginStrokeAt = useCallback(
     (clientX: number, clientY: number) => {
@@ -168,8 +213,7 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
 
     if (raw.length < 2 || activeStrokeIdx >= totalStrokes) return;
 
-    const el = svgRef.current;
-    const canvasSize = el?.getBoundingClientRect().width || 320;
+    const canvasSize = getCanvasPixelSize();
     const expectedPath = kanji.strokesSvg[activeStrokeIdx];
     const match = matchStroke(raw, expectedPath, stage, canvasSize);
 
@@ -208,15 +252,15 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
       if (progressiveReviewFallback) {
         if (stage === 3) {
           setStage(2);
-          fallbackNotice = 'Stroke outline revealed — try again.';
+          fallbackNotice = 'Outline shown — write over the faint guide.';
         } else if (stage === 2) {
           setStage(1);
-          fallbackNotice = 'Stroke order revealed — follow the guides.';
+          fallbackNotice = 'Stroke numbers shown — follow the numbered path.';
         }
       }
 
       if (nextAttempts >= 3) {
-        setFeedbackMsg(fallbackNotice ?? 'Stroke revealed — continue with the next stroke.');
+        setFeedbackMsg(fallbackNotice ?? 'Stroke filled in — move to the next one.');
         const nextCompleted = [...completedStrokes, expectedPath];
         setCompletedStrokes(nextCompleted);
         setAttemptsOnStroke(0);
@@ -240,12 +284,12 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         const reasonLabel =
           fallbackNotice ??
           (match.reason === 'wrong_direction'
-            ? 'Check stroke direction (follow start-to-end).'
+            ? 'Reverse the stroke direction.'
             : match.reason === 'wrong_position'
-              ? 'Check stroke order and grid placement.'
+              ? 'Check placement and stroke order.'
               : match.reason === 'too_short'
-                ? 'Stroke too short — draw smoothly.'
-                : 'Shape off — try matching the stroke curve.');
+                ? 'Draw the full length of the stroke.'
+                : 'Adjust the shape and try once more.');
         setFeedbackMsg(reasonLabel);
       }
     }
@@ -253,6 +297,7 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
     activeStrokeIdx,
     attemptsOnStroke,
     completedStrokes,
+    getCanvasPixelSize,
     hintsUsed,
     kanji.strokesSvg,
     onComplete,
@@ -413,20 +458,20 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         <p className="font-kanji text-[88px] leading-none text-[var(--text)] sm:text-[120px]">
           {kanji.character}
         </p>
-        <p className="mt-5 text-[20px] font-normal text-[var(--text)]">
+        <p className="mt-4 text-[20px] font-normal text-[var(--text)]">
           {kanji.meanings.join(', ')}
         </p>
-        <p className="mt-1 text-[16px] text-[var(--text-muted)]">
-          {[...kanji.kunyomi, ...kanji.onyomi].join(' / ')} · Drawing skipped
+        <p className="mt-1 text-[14px] italic text-[var(--text-muted)]">
+          {[...kanji.kunyomi, ...kanji.onyomi].join(' / ')} · Canvas disabled
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {onToggleSkipDrawing && (
             <button
               type="button"
               onClick={onToggleSkipDrawing}
-              className="rounded-[var(--radius)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] transition-opacity hover:opacity-90"
+              className="rounded-[var(--radius)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-normal text-[var(--text)] transition-opacity hover:opacity-90"
             >
-              Enable drawing canvas
+              Turn on drawing canvas
             </button>
           )}
           <button
@@ -448,25 +493,25 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
     <div className="flex flex-col items-center">
       {/* Stage indicator (locked in Learn and progressive Review sessions) */}
       {lockStage || progressiveReviewFallback ? (
-        <div className="mb-5 border-b border-[var(--line)] pb-2.5 text-[14px] italic text-[var(--text-muted)]">
+        <div className="mb-4 text-[14px] italic text-[var(--text-muted)]">
           {stage === 1
-            ? 'Outline & stroke order'
+            ? 'Stage 1 · Guided stroke order'
             : stage === 2
-              ? 'Outline only — no stroke order'
-              : 'Blank canvas — draw from memory'}
+              ? 'Stage 2 · Guided outline'
+              : 'Stage 3 · Blank canvas'}
         </div>
       ) : (
-        <div className="mb-5 flex items-center gap-4 border-b border-[var(--line)]">
+        <div className="mb-4 flex items-center gap-5 border-b border-[var(--line)]">
           {([
-            { id: 1, label: 'Guided' },
-            { id: 2, label: 'Assisted' },
-            { id: 3, label: 'Recall' },
+            { id: 1, label: 'Guided (order)' },
+            { id: 2, label: 'Guided (outline)' },
+            { id: 3, label: 'Blank canvas' },
           ] as const).map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setStage(s.id)}
-              className={`pb-2.5 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-[var(--duration-feedback)] ${
+              className={`pb-2.5 text-[14px] whitespace-nowrap shrink-0 transition-colors duration-[var(--duration-feedback)] ${
                 stage === s.id
                   ? 'border-b-2 border-[var(--accent)] -mb-px text-[var(--text)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -479,21 +524,25 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
       )}
 
       {/* Prompt Header */}
-      <div className="mb-5 text-center">
+      <div className="mb-6 text-center">
         <h2 className="text-[34px] font-normal text-[var(--text)]">
           {kanji.meanings.slice(0, 2).join(', ')}
         </h2>
-        <p className="mt-1 text-[17px] italic text-[var(--text-muted)]">
-          {[...kanji.kunyomi.slice(0, 2), ...kanji.onyomi.slice(0, 2)].join(' / ')}
-          <span className="ml-2 text-[14px] tabular-nums">
-            · {Math.min(activeStrokeIdx + 1, totalStrokes)} / {totalStrokes}
-          </span>
+        <p className="mt-1 text-[14px] italic text-[var(--text-muted)] tabular-nums">
+          {[...kanji.kunyomi.slice(0, 2), ...kanji.onyomi.slice(0, 2)].join(' / ')} · Stroke{' '}
+          {Math.min(activeStrokeIdx + 1, totalStrokes)} of {totalStrokes}
         </p>
       </div>
 
-      {/* Centered 4-Quadrant Canvas Box */}
-      <div className="rounded-[var(--radius)] bg-[var(--surface)] p-5">
-        <div className="relative h-[290px] w-[290px] sm:h-[330px] sm:w-[330px]">
+      {/* Charcoal Inkstone (Suzuri) Surface resting on the desk */}
+      <div className="inkstone-pad p-4 sm:p-5">
+        <div className="inkstone-well relative h-[290px] w-[290px] overflow-hidden sm:h-[330px] sm:w-[330px]">
+          {/* Fine mineral / fibre grain across the dark stone surface */}
+          <div
+            aria-hidden="true"
+            className="inkstone-grain pointer-events-none absolute inset-0 z-0"
+          />
+
           <svg
             ref={svgRef}
             viewBox="0 0 109 109"
@@ -502,16 +551,17 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={finishStroke}
             onPointerCancel={finishStroke}
-            className="h-full w-full cursor-crosshair select-none rounded-[var(--radius)] bg-[var(--bg)]"
+            className="relative z-10 h-full w-full cursor-crosshair select-none bg-transparent"
           >
-            {/* 4-Quadrant Kanji Practice Grid */}
+            {/* Subtle carved 4-Quadrant Guide */}
             <line
               x1="54.5"
               y1="0"
               x2="54.5"
               y2="109"
-              stroke="var(--line)"
-              strokeWidth="0.6"
+              stroke="var(--line-strong)"
+              strokeOpacity="0.45"
+              strokeWidth="0.55"
               strokeDasharray="2.5 2.5"
             />
             <line
@@ -519,8 +569,9 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
               y1="54.5"
               x2="109"
               y2="54.5"
-              stroke="var(--line)"
-              strokeWidth="0.6"
+              stroke="var(--line-strong)"
+              strokeOpacity="0.45"
+              strokeWidth="0.55"
               strokeDasharray="2.5 2.5"
             />
             <line
@@ -529,8 +580,8 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
               x2="109"
               y2="109"
               stroke="var(--line)"
-              strokeOpacity="0.45"
-              strokeWidth="0.4"
+              strokeOpacity="0.32"
+              strokeWidth="0.38"
             />
             <line
               x1="109"
@@ -538,8 +589,8 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
               x2="0"
               y2="109"
               stroke="var(--line)"
-              strokeOpacity="0.45"
-              strokeWidth="0.4"
+              strokeOpacity="0.32"
+              strokeWidth="0.38"
             />
 
             {/* Guide Outline (Stage 1 & Stage 2 only) */}
@@ -646,35 +697,35 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
             )}
           </svg>
         </div>
+      </div>
 
-        {/* Feedback Line */}
-        <div className="mt-3 min-h-[20px] text-center text-[12px]">
-          {isFinished ? (
-            totalMistakes === 0 && hintsUsed === 0 ? (
-              <span className="font-medium text-[var(--accent)]">
-                Complete · first-try pass
-              </span>
-            ) : (
-              <span className="font-medium text-[var(--error)]">
-                {totalMistakes} mistake{totalMistakes === 1 ? '' : 's'} — will revisit before advancing
-              </span>
-            )
-          ) : feedbackMsg ? (
-            <span className="text-[var(--error)]">{feedbackMsg}</span>
-          ) : (
-            <span className="text-[var(--text-muted)] tabular-nums">
-              Stroke {activeStrokeIdx + 1} · Hold {normalizedHoldKey.toUpperCase()} on trackpad or drag
+      {/* Feedback Line upright beneath the inkstone */}
+      <div className="mt-6 min-h-[20px] text-center text-[14px]">
+        {isFinished ? (
+          totalMistakes === 0 && hintsUsed === 0 ? (
+            <span className="text-[var(--accent)]">
+              All strokes clean — advancing
             </span>
-          )}
-        </div>
+          ) : (
+            <span className="text-[var(--error)]">
+              Completed with {totalMistakes} mistake{totalMistakes === 1 ? '' : 's'} — will review again
+            </span>
+          )
+        ) : feedbackMsg ? (
+          <span className="text-[var(--error)]">{feedbackMsg}</span>
+        ) : (
+          <span className="italic text-[var(--text-muted)] tabular-nums">
+            Hold {normalizedHoldKey.toUpperCase()} or draw stroke {activeStrokeIdx + 1}
+          </span>
+        )}
       </div>
 
       {/* Controls Bar */}
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={handleHint}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
         >
           <Lightbulb className="h-3.5 w-3.5" />
           <span>Hint</span>
@@ -683,7 +734,7 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         <button
           type="button"
           onClick={handleReplayAll}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
         >
           <Play className="h-3.5 w-3.5" />
           <span>Replay</span>
@@ -693,7 +744,7 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
           type="button"
           onClick={handleUndo}
           disabled={completedStrokes.length === 0}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] disabled:opacity-40"
         >
           <Undo2 className="h-3.5 w-3.5" />
           <span>Undo</span>
@@ -702,7 +753,7 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         <button
           type="button"
           onClick={handleClear}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
         >
           <Eraser className="h-3.5 w-3.5" />
           <span>Clear</span>
@@ -728,10 +779,10 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
           <button
             type="button"
             onClick={onToggleSkipDrawing}
-            className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Skip</span>
+            <span>Skip drawing</span>
           </button>
         )}
       </div>

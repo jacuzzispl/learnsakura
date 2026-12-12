@@ -144,22 +144,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-[1140px] px-6 pb-20 pt-10 md:px-14">
-      <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
-        {/* Left column: Today due hero, two EQUAL outlined buttons, and thin level progress */}
-        <section aria-label="Today's study" className="lg:col-span-5 lg:pt-8">
+    <div className="mx-auto max-w-[1380px] px-6 pb-20 pt-10 md:px-14">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[330px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-14">
+        {/* Left column: Due count summary, study actions, and level progress */}
+        <section aria-label="Study queue" className="lg:pt-6">
           <p className="text-[14px] italic text-[var(--text-muted)]">Today</p>
 
           <div className="mt-2 flex items-baseline gap-3">
-            <span className="text-[88px] font-normal leading-none tracking-tight text-[var(--accent)] tabular-nums">
+            <span className="text-[88px] font-semibold leading-none text-[var(--accent)] tabular-nums">
               {dueCount}
             </span>
-            <span className="text-[34px] italic font-normal text-[var(--text)]">
-              due
-            </span>
+            <span className="text-[34px] font-normal text-[var(--text)]">due</span>
           </div>
 
-          <div className="mt-10 flex flex-col gap-3">
+          <div className="mt-8 flex flex-col gap-3">
             <button
               type="button"
               onClick={onStartSrsReview}
@@ -167,7 +165,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             >
               <span>Review</span>
               <span className="text-[14px] italic text-[var(--text-muted)] tabular-nums">
-                {dueCount} due
+                {dueCount === 0 ? 'All caught up' : `${dueCount} ready`}
               </span>
             </button>
 
@@ -176,7 +174,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onClick={openCustomSessionPicker}
               className="flex w-full items-center justify-between rounded-[var(--radius)] border border-[var(--line-strong)] bg-transparent px-5 py-4 text-[17px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
             >
-              <span>Custom session</span>
+              <span>Custom study</span>
               <span className="text-[14px] italic text-[var(--text-muted)]">
                 choose what to study
               </span>
@@ -184,9 +182,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           <div className="mt-10">
-            <p className="text-[14px] italic text-[var(--text-muted)] tabular-nums">
-              {selectedLevel}, {levelSummary.learned} of {levelSummary.total} kanji
-            </p>
+            <div className="flex items-baseline justify-between text-[14px] italic text-[var(--text-muted)] tabular-nums">
+              <span>{selectedLevel} progress</span>
+              <span>
+                {levelSummary.learned} of {levelSummary.total}
+              </span>
+            </div>
             <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-[var(--radius)] bg-[var(--line)]">
               <div
                 className="h-full bg-[var(--accent)] transition-all duration-[var(--duration-feedback)]"
@@ -197,7 +198,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </section>
 
         {/* Right column: JLPT level selector + Theme Tree OR selected theme's kanji list */}
-        <section aria-label="Curriculum path" className="lg:col-span-7">
+        <section aria-label="Curriculum path" className="min-w-0">
           <div className="mb-6 flex items-center justify-between gap-4 border-b border-[var(--line)] pb-3">
             <div role="tablist" aria-label="JLPT levels" className="flex items-center gap-6">
               {JLPT_LEVELS.map((lvl) => {
@@ -215,7 +216,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       setActiveNodeId(null);
                       setTreeMountKey((k) => k + 1);
                     }}
-                    className={`flex items-center gap-1.5 text-[14px] font-medium transition-colors duration-[var(--duration-feedback)] ${
+                    className={`flex items-center gap-1.5 text-[15px] transition-colors duration-[var(--duration-feedback)] ${
                       isActive
                         ? 'text-[var(--text)] underline decoration-[var(--accent)] underline-offset-8'
                         : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -236,10 +237,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   setActiveNodeId(null);
                   setTreeMountKey((k) => k + 1);
                 }}
-                className="flex items-center gap-1.5 text-[14px] italic text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+                className="flex items-center gap-1.5 text-[14px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back to tree</span>
+                <span>All themes</span>
               </button>
             )}
           </div>
@@ -249,7 +250,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {isLevelTabLocked(selectedLevel) ? (
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]/70 px-4 py-3">
                   <p className="text-[14px] italic text-[var(--text-muted)]">
-                    {selectedLevel} unlocks with Studio Pass (£4/mo or £25 once).
+                    {selectedLevel} preview — unlock all N4–N1 kanji (£4/mo or £25 once).
                   </p>
                   <button
                     type="button"
@@ -263,7 +264,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 learnedStats.learnedCount === 0 &&
                 selectedLevel === 'N5' && (
                   <p className="mb-4 text-[14px] italic text-[var(--accent)]">
-                    Click the first node (Nature) at the base of the tree to start your first lesson.
+                    Begin with the highlighted Nature node at the root of the tree.
                   </p>
                 )
               )}
@@ -297,7 +298,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div key={activeNode?.id ?? activeTheme} className="animate-theme-enter">
               <div className="mb-4 flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-[20px] font-normal text-[var(--text)]">
+                  <h2 className="text-[22px] font-normal text-[var(--text)]">
                     {activeNode?.label && activeNode.label !== activeTheme
                       ? `${activeTheme} · ${activeNode.label}`
                       : activeTheme}
@@ -322,7 +323,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               {learnedStats.learnedCount === 0 && (
                 <p className="mb-4 text-[14px] italic text-[var(--accent)]">
-                  Click Learn to start your first guided lesson.
+                  Click Learn to start learning your first kanji.
                 </p>
               )}
 
@@ -355,11 +356,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--text)]">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-[20px] font-medium text-[var(--text)]">
-                  Custom session
+                <h3 className="text-[20px] font-normal text-[var(--text)]">
+                  Custom study
                 </h3>
-                <p className="mt-1 text-[14px] italic text-[var(--text-muted)] tabular-nums">
-                  {selectedCustomIds.size} of {learnedStats.learnedKanji.length} learnt kanji selected
+                <p className="mt-0.5 text-[14px] italic text-[var(--text-muted)] tabular-nums">
+                  {selectedCustomIds.size} of {learnedStats.learnedKanji.length} learned kanji selected
                 </p>
               </div>
               <button
@@ -374,8 +375,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             {learnedStats.learnedKanji.length === 0 ? (
               <div className="my-10 flex flex-col items-center text-center">
-                <p className="text-[17px] italic text-[var(--text-muted)]">
-                  No learnt kanji yet. Click a theme in the tree to study your first lesson.
+                <p className="text-[17px] text-[var(--text-muted)]">
+                  Learn at least one kanji from the progression tree before starting custom study.
                 </p>
                 <button
                   type="button"
@@ -385,7 +386,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }}
                   className="mt-6 rounded-[var(--radius)] border border-[var(--line-strong)] px-5 py-2.5 text-[14px] font-normal text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
                 >
-                  Open first N5 lesson
+                  Open first N5 kanji
                 </button>
               </div>
             ) : (
@@ -443,7 +444,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowCustomPicker(false)}
-                    className="rounded-[var(--radius)] px-5 py-2.5 text-[14px] text-[var(--text-muted)] hover:text-[var(--text)]"
+                    className="rounded-[var(--radius)] px-5 py-2.5 text-[14px] font-normal text-[var(--text-muted)] hover:text-[var(--text)]"
                   >
                     Cancel
                   </button>

@@ -57,6 +57,18 @@ function toSvgPoint(
   clientY: number
 ): { x: number; y: number } | null {
   if (!svgEl) return null;
+  const ctm = typeof svgEl.getScreenCTM === 'function' ? svgEl.getScreenCTM() : null;
+  if (ctm && typeof DOMPoint !== 'undefined') {
+    try {
+      const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+      return {
+        x: Math.max(0, Math.min(109, pt.x)),
+        y: Math.max(0, Math.min(109, pt.y)),
+      };
+    } catch {
+      // Fallback below
+    }
+  }
   const rect = svgEl.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
   return {
@@ -350,7 +362,9 @@ export const KanaView: React.FC<KanaViewProps> = ({
             <ArrowLeft className="h-4 w-4" />
             <span>Dashboard</span>
           </button>
-          <h1 className="text-[28px] font-normal text-[var(--text)]">Kana</h1>
+          <h1 className="text-[28px] font-normal text-[var(--text)]">
+            Kana
+          </h1>
         </div>
 
         <div className="flex items-center gap-6 text-[15px]">
@@ -382,7 +396,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
         </div>
       </div>
 
-      {/* TAB 1A: Practice Selector (matches Reference Screenshot 1 in Sakura theme) */}
+      {/* TAB 1A: Practice Selector */}
       {tab === 'practice' && !practiceStarted && (
         <div className="mt-8">
           {/* Top script bar: Practice Hiragana | Practice Katakana + full-width All Kana */}
@@ -415,7 +429,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
             <button
               type="button"
               onClick={() => setPracticeScript('both')}
-              className={`w-full rounded-[var(--radius)] border py-2.5 text-[16px] transition-colors ${
+              className={`w-full rounded-[var(--radius)] border py-2.5 text-[15px] transition-colors ${
                 practiceScript === 'both'
                   ? 'border-[var(--accent)] bg-[var(--accent)] font-medium text-[var(--bg)]'
                   : 'border-[var(--line-strong)] bg-transparent text-[var(--text)] hover:bg-[var(--surface-2)]'
@@ -425,7 +439,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
             </button>
           </div>
 
-          {/* 3-Column Kana Group Selector: Main Kana | Dakuten Kana | Combination Kana */}
+          {/* 3-Column Kana Group Selector */}
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
             {/* Column 1: Main Kana */}
             <div>
@@ -435,13 +449,13 @@ export const KanaView: React.FC<KanaViewProps> = ({
               <button
                 type="button"
                 onClick={() => toggleGroupRows(BASIC_ROWS, allMainSelected)}
-                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[15px] transition-colors ${
+                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[14px] transition-colors ${
                   allMainSelected
                     ? 'border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]'
                     : 'border-[var(--line-strong)] bg-transparent text-[var(--text)] hover:bg-[var(--surface-2)]'
                 }`}
               >
-                All Main Kana
+                Select all Main
               </button>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -473,13 +487,13 @@ export const KanaView: React.FC<KanaViewProps> = ({
               <button
                 type="button"
                 onClick={() => toggleGroupRows(VOICED_ROWS, allDakutenSelected)}
-                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[15px] transition-colors ${
+                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[14px] transition-colors ${
                   allDakutenSelected
                     ? 'border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]'
                     : 'border-[var(--line-strong)] bg-transparent text-[var(--text)] hover:bg-[var(--surface-2)]'
                 }`}
               >
-                All Dakuten Kana
+                Select all Dakuten
               </button>
 
               <div className="grid grid-cols-1 gap-2.5">
@@ -511,13 +525,13 @@ export const KanaView: React.FC<KanaViewProps> = ({
               <button
                 type="button"
                 onClick={() => toggleGroupRows(COMBO_ROWS, allComboSelected)}
-                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[15px] transition-colors ${
+                className={`mb-3 w-full rounded-[var(--radius)] border py-2.5 text-[14px] transition-colors ${
                   allComboSelected
                     ? 'border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]'
                     : 'border-[var(--line-strong)] bg-transparent text-[var(--text)] hover:bg-[var(--surface-2)]'
                 }`}
               >
-                All Combination Kana
+                Select all Combinations
               </button>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -545,7 +559,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
           {/* Start Action Bar */}
           <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[var(--line)] pt-6 sm:flex-row">
             <div className="flex flex-wrap items-center gap-4 text-[14px] italic text-[var(--text-muted)]">
-              <span>{practicePool.length} kana selected</span>
+              <span className="tabular-nums">{practicePool.length} kana selected</span>
               {selectedRows.length > 0 && (
                 <button
                   type="button"
@@ -561,7 +575,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
               type="button"
               disabled={practicePool.length === 0}
               onClick={startPracticeGrid}
-              className="w-full rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent)] px-8 py-3 text-[16px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              className="w-full rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent)] px-8 py-3 text-[15px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               {practicePool.length === 0
                 ? 'Select at least one row'
@@ -571,7 +585,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
         </div>
       )}
 
-      {/* TAB 1B: Active Card Grid Practice (matches Reference Screenshot 2 in Sakura theme) */}
+      {/* TAB 1B: Active Card Grid Practice */}
       {tab === 'practice' && practiceStarted && (
         <div className="mt-8">
           {/* Practice Toolbar */}
@@ -582,16 +596,16 @@ export const KanaView: React.FC<KanaViewProps> = ({
               className="flex items-center gap-1.5 text-[14px] text-[var(--text-muted)] hover:text-[var(--text)]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Change selection</span>
+              <span>Change rows</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-5 text-[14px] italic text-[var(--text-muted)]">
-              <span>Type romaji · Enter or Space</span>
-              <span className="tabular-nums text-[var(--text)]">
+              <span>Type romaji and press Enter or Space</span>
+              <span className="not-italic tabular-nums text-[var(--text)]">
                 {completedCount} / {gridItems.length}
               </span>
               {completedCount > 0 && (
-                <span className="tabular-nums text-[var(--accent)]">
+                <span className="not-italic tabular-nums text-[var(--accent)]">
                   {accuracyPct}% accuracy
                 </span>
               )}
@@ -613,7 +627,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
                 <h2 className="text-[22px] font-normal text-[var(--text)]">
                   Practice complete
                 </h2>
-                <p className="mt-1 text-[14px] italic text-[var(--text-muted)]">
+                <p className="mt-1 text-[14px] italic text-[var(--text-muted)] tabular-nums">
                   {firstTryCorrectCount} of {gridItems.length} correct on first try ({accuracyPct}%)
                 </p>
               </div>
@@ -623,7 +637,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
                   onClick={() => setPracticeStarted(false)}
                   className="rounded-[var(--radius)] border border-[var(--line-strong)] px-4 py-2 text-[14px] text-[var(--text)] hover:bg-[var(--surface-2)]"
                 >
-                  Change selection
+                  Change rows
                 </button>
                 <button
                   type="button"
@@ -701,10 +715,10 @@ export const KanaView: React.FC<KanaViewProps> = ({
                   <div className="mt-3 w-full">
                     {isDone ? (
                       <div
-                        className={`flex h-9 w-full items-center justify-center gap-1 rounded-[4px] border text-[14px] ${
+                        className={`flex h-9 w-full items-center justify-center gap-1 rounded-[4px] border text-[13.5px] font-medium ${
                           item.status === 'correct'
                             ? 'border-[var(--accent)]/40 bg-[var(--bg)]/60 text-[var(--accent)]'
-                            : 'border-[var(--line)] bg-[var(--bg)]/60 italic text-[var(--text-muted)]'
+                            : 'border-[var(--line)] bg-[var(--bg)]/60 text-[var(--text-muted)]'
                         }`}
                       >
                         {item.status === 'correct' && <Check className="h-3.5 w-3.5" />}
@@ -747,7 +761,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
                             revealCardAnswer(item.uid);
                           }
                         }}
-                        className="h-9 w-full rounded-[4px] border border-[var(--line-strong)] bg-[var(--bg)] px-2 text-center text-[15px] text-[var(--text)] placeholder-[var(--text-muted)]/40 focus:border-[var(--accent)] focus:outline-none"
+                        className="h-9 w-full rounded-[4px] border border-[var(--line-strong)] bg-[var(--bg)] px-2 text-center text-[14.5px] font-medium text-[var(--text)] placeholder-[var(--text-muted)]/40 focus:border-[var(--accent)] focus:outline-none"
                       />
                     )}
                   </div>
@@ -788,9 +802,9 @@ export const KanaView: React.FC<KanaViewProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 {(
                   [
-                    { id: 'basic', label: 'Main' },
-                    { id: 'voiced', label: 'Dakuten' },
-                    { id: 'combo', label: 'Combination' },
+                    { id: 'basic', label: 'Basic' },
+                    { id: 'voiced', label: 'Voiced (Dakuten)' },
+                    { id: 'combo', label: 'Combinations (Yōon)' },
                   ] as const
                 ).map((g) => (
                   <button
@@ -859,7 +873,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
                           >
                             {entry.kana}
                           </span>
-                          <span className="mt-1 text-[12px] italic text-[var(--text-muted)]">
+                          <span className="mt-1 text-[12px] font-medium text-[var(--text-muted)]">
                             {entry.romaji}
                           </span>
                         </button>
@@ -871,16 +885,16 @@ export const KanaView: React.FC<KanaViewProps> = ({
             </div>
           </div>
 
-          {/* Right detail & practice pad */}
+          {/* Right detail & inkstone practice pad */}
           <aside className="lg:col-span-5 lg:sticky lg:top-8">
             {selectedKana && (
-              <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]/40 p-6 text-center">
-                <p className="text-[13px] italic capitalize text-[var(--text-muted)]">
+              <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]/45 p-6 text-center">
+                <p className="text-[14px] italic text-[var(--text-muted)]">
                   {selectedKana.script} ·{' '}
                   {selectedKana.group === 'basic'
-                    ? 'main'
+                    ? 'basic'
                     : selectedKana.group === 'voiced'
-                      ? 'dakuten'
+                      ? 'voiced'
                       : 'combination'}
                 </p>
 
@@ -913,91 +927,99 @@ export const KanaView: React.FC<KanaViewProps> = ({
                 {!skipDrawing && (
                   <div className="mt-6 border-t border-[var(--line)] pt-6">
                     <div className="flex flex-col items-center">
-                      <div className="w-[240px] sm:w-[260px] aspect-square overflow-hidden rounded-[var(--radius)] border border-[var(--line-strong)] bg-[var(--surface)]">
-                        <svg
-                          ref={svgRef}
-                          viewBox="0 0 109 109"
-                          className="h-full w-full cursor-crosshair touch-none select-none"
-                          onPointerDown={(e) => {
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                            isDrawingRef.current = true;
-                            const pt = toSvgPoint(svgRef.current, e.clientX, e.clientY);
-                            if (pt) {
-                              rawPtsRef.current = [pt];
-                              setActivePoints([pt]);
-                            }
-                          }}
-                          onPointerMove={(e) => {
-                            lastCursorRef.current = { x: e.clientX, y: e.clientY };
-                            if (!isDrawingRef.current && !keyDrawingRef.current) return;
-                            const pt = toSvgPoint(svgRef.current, e.clientX, e.clientY);
-                            if (pt) {
-                              rawPtsRef.current = [...rawPtsRef.current, pt];
-                              setActivePoints([...rawPtsRef.current]);
-                            }
-                          }}
-                          onPointerUp={finishStroke}
-                          onPointerCancel={finishStroke}
-                        >
-                          <line
-                            x1="54.5"
-                            y1="0"
-                            x2="54.5"
-                            y2="109"
-                            stroke="var(--line)"
-                            strokeWidth="0.6"
-                            strokeDasharray="3 3"
+                      <div className="inkstone-pad p-3.5">
+                        <div className="inkstone-well relative aspect-square w-[230px] overflow-hidden sm:w-[250px]">
+                          <div
+                            aria-hidden="true"
+                            className="inkstone-grain pointer-events-none absolute inset-0 z-0"
                           />
-                          <line
-                            x1="0"
-                            y1="54.5"
-                            x2="109"
-                            y2="54.5"
-                            stroke="var(--line)"
-                            strokeWidth="0.6"
-                            strokeDasharray="3 3"
-                          />
-
-                          <text
-                            x="54.5"
-                            y="76"
-                            textAnchor="middle"
-                            fill="var(--text-muted)"
-                            fillOpacity="0.22"
-                            style={{
-                              fontFamily: 'var(--font-kanji)',
-                              fontSize: selectedKana.kana.length > 1 ? '44px' : '68px',
+                          <svg
+                            ref={svgRef}
+                            viewBox="0 0 109 109"
+                            className="relative z-10 h-full w-full cursor-crosshair touch-none select-none bg-transparent"
+                            onPointerDown={(e) => {
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                              isDrawingRef.current = true;
+                              const pt = toSvgPoint(svgRef.current, e.clientX, e.clientY);
+                              if (pt) {
+                                rawPtsRef.current = [pt];
+                                setActivePoints([pt]);
+                              }
                             }}
+                            onPointerMove={(e) => {
+                              lastCursorRef.current = { x: e.clientX, y: e.clientY };
+                              if (!isDrawingRef.current && !keyDrawingRef.current) return;
+                              const pt = toSvgPoint(svgRef.current, e.clientX, e.clientY);
+                              if (pt) {
+                                rawPtsRef.current = [...rawPtsRef.current, pt];
+                                setActivePoints([...rawPtsRef.current]);
+                              }
+                            }}
+                            onPointerUp={finishStroke}
+                            onPointerCancel={finishStroke}
                           >
-                            {selectedKana.kana}
-                          </text>
-
-                          {strokes.map((d, i) => (
-                            <path
-                              key={i}
-                              d={d}
-                              fill="none"
-                              stroke="var(--text)"
-                              strokeWidth="4.2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
+                            <line
+                              x1="54.5"
+                              y1="0"
+                              x2="54.5"
+                              y2="109"
+                              stroke="var(--line-strong)"
+                              strokeOpacity="0.45"
+                              strokeWidth="0.55"
+                              strokeDasharray="3 3"
                             />
-                          ))}
-
-                          {activePoints.length > 0 && (
-                            <path
-                              d={pointsToPath(activePoints)}
-                              fill="none"
-                              stroke="var(--accent)"
-                              strokeWidth="4.2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
+                            <line
+                              x1="0"
+                              y1="54.5"
+                              x2="109"
+                              y2="54.5"
+                              stroke="var(--line-strong)"
+                              strokeOpacity="0.45"
+                              strokeWidth="0.55"
+                              strokeDasharray="3 3"
                             />
-                          )}
-                        </svg>
+
+                            <text
+                              x="54.5"
+                              y="76"
+                              textAnchor="middle"
+                              fill="var(--text-muted)"
+                              fillOpacity="0.2"
+                              style={{
+                                fontFamily: 'var(--font-kanji)',
+                                fontSize: selectedKana.kana.length > 1 ? '44px' : '68px',
+                              }}
+                            >
+                              {selectedKana.kana}
+                            </text>
+
+                            {strokes.map((d, i) => (
+                              <path
+                                key={i}
+                                d={d}
+                                fill="none"
+                                stroke="var(--text)"
+                                strokeWidth="4.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            ))}
+
+                            {activePoints.length > 0 && (
+                              <path
+                                d={pointsToPath(activePoints)}
+                                fill="none"
+                                stroke="var(--accent)"
+                                strokeWidth="4.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            )}
+                          </svg>
+                        </div>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                         <button
                           type="button"
                           onClick={clearPad}
@@ -1006,7 +1028,7 @@ export const KanaView: React.FC<KanaViewProps> = ({
                           <Eraser className="h-3.5 w-3.5" />
                           <span>Clear</span>
                         </button>
-                        <span className="text-[12px] italic text-[var(--text-muted)]">
+                        <span className="text-[13px] italic text-[var(--text-muted)]">
                           Hold {normalizedHoldKey.toUpperCase()} or drag
                         </span>
                       </div>

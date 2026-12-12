@@ -114,10 +114,10 @@ export const ProgressTree: React.FC<ProgressTreeProps> = ({
         }
         className={`mx-auto block h-auto w-full select-none overflow-visible ${
           level === 'N1'
-            ? 'max-w-[880px]'
+            ? 'max-w-[1040px]'
             : level === 'N2'
-              ? 'max-w-[830px]'
-              : 'max-w-[760px]'
+              ? 'max-w-[980px]'
+              : 'max-w-[920px]'
         }`}
       >
         {/* Subtle botanical root tendrils anchoring the root trunk node */}
@@ -407,8 +407,6 @@ export const ProgressTree: React.FC<ProgressTreeProps> = ({
                   fontFamily: 'var(--font-ui)',
                   fontSize: `${countFontSize}px`,
                   fontStyle: 'italic',
-                  fontWeight: 400,
-                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 {node.masteredCount} / {node.totalCount}
@@ -419,35 +417,35 @@ export const ProgressTree: React.FC<ProgressTreeProps> = ({
       </svg>
 
       {/* Bottom Legend */}
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-6 text-[14px] italic text-[var(--text-muted)]">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-6 text-[13px] italic text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)]"
           />
-          <span>Completed</span>
+          <span>Complete</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--accent)]"
           />
-          <span>In progress</span>
+          <span>Started</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--line-strong)]"
           />
-          <span>Not started</span>
+          <span>New</span>
         </span>
       </div>
 
       {/* Subtle status cue on focus/hover */}
-      <div className="mt-2 min-h-[20px] text-center text-[14px] italic text-[var(--text-muted)] tabular-nums">
+      <div className="mt-2 min-h-[20px] text-center text-[13px] italic text-[var(--text-muted)] tabular-nums">
         {interactive && activeTipNode
           ? activeTipNode.unlocked
-            ? `${activeTipNode.theme} · ${activeTipNode.label} — open kanji list`
+            ? `${activeTipNode.theme} · ${activeTipNode.label} — click to open`
             : `${activeTipNode.label} — locked`
           : null}
       </div>

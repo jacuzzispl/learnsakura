@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+mport React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import type { JlptLevel, KanjiTheme } from './db/seedData.ts';
 import { auth, googleAuthProvider } from './lib/firebase.ts';
@@ -624,7 +624,7 @@ export default function App() {
   // SRS Review strictly reviews due items + ensures kanji writing practice is included
   const startSrsReview = () => {
     if (dueSkills.length === 0) {
-      showToast('Nothing due for review yet — choose a theme in the tree to learn kanji.');
+      showToast('No items due yet — pick a branch on the tree to learn kanji.');
       return;
     }
 
@@ -983,11 +983,13 @@ export default function App() {
     );
   }
 
+  const shellWidthClass = screen === 'dashboard' ? 'max-w-[1380px]' : 'max-w-[1140px]';
+
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden text-[var(--text)]">
+    <div className="min-h-screen w-full overflow-x-hidden text-[var(--text)]">
       <div className="flex min-h-screen flex-col justify-between">
-        {/* Quiet top editorial header */}
-        <header className="mx-auto flex w-full max-w-[1140px] items-center justify-between gap-6 px-6 pt-7 md:px-14">
+        {/* Minimal navigation header */}
+        <header className={`mx-auto flex w-full ${shellWidthClass} items-center justify-between gap-6 px-6 pt-7 md:px-14`}>
           <button
             type="button"
             onClick={() => setScreen('dashboard')}
@@ -1036,15 +1038,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowUpgradeModal(true)}
-              className="italic text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:text-[var(--text)]"
+              className="text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:text-[var(--text)]"
             >
-              {entitlement.tier === 'free' ? 'Pass' : 'Pass active'}
+              {entitlement.tier === 'free' ? 'Upgrade' : 'Pro'}
             </button>
             {user ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="italic text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:text-[var(--text)]"
+                className="text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:text-[var(--text)]"
               >
                 Sign out
               </button>
@@ -1063,8 +1065,8 @@ export default function App() {
 
         <main className="flex-1">
           {curriculumLoading ? (
-            <div className="flex min-h-[60vh] items-center justify-center text-[14px] italic text-[var(--text-muted)]">
-              Loading...
+            <div className="flex min-h-[60vh] items-center justify-center text-[14px] text-[var(--text-muted)]">
+              Loading curriculum...
             </div>
           ) : screen === 'dashboard' ? (
             <DashboardView
@@ -1177,8 +1179,8 @@ export default function App() {
           ) : null}
         </main>
 
-        {/* Quiet Editorial Attribution Footer */}
-        <footer className="mx-auto mt-6 flex w-full max-w-[1140px] flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] px-6 py-5 text-[14px] italic text-[var(--text-muted)] md:px-14">
+        {/* Attribution Footer */}
+        <footer className={`mx-auto mt-6 flex w-full ${shellWidthClass} flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] px-6 py-5 text-[14px] italic text-[var(--text-muted)] md:px-14`}>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"
