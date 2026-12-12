@@ -1,4 +1,4 @@
-mport React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import type { JlptLevel, KanjiTheme } from './db/seedData.ts';
 import { auth, googleAuthProvider } from './lib/firebase.ts';
