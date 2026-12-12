@@ -214,7 +214,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
           </div>
 
           <p className="mt-5 text-[20px] italic font-normal text-[var(--text-muted)]">
-            One kanji at a time
+            One kanji at a time.
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:max-w-[320px]">
