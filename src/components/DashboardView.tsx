@@ -176,7 +176,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             >
               <span>Custom study</span>
               <span className="text-[14px] italic text-[var(--text-muted)]">
-                choose what to study
+                decide what to focus on
               </span>
             </button>
           </div>
@@ -264,7 +264,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 learnedStats.learnedCount === 0 &&
                 selectedLevel === 'N5' && (
                   <p className="mb-4 text-[14px] italic text-[var(--accent)]">
-                    Begin with the highlighted Nature node at the root of the tree.
+                    Click on the tree root to start learning!
                   </p>
                 )
               )}
@@ -317,13 +317,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }
                   className="rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent)] px-5 py-2 text-[14px] font-medium text-[var(--bg)] transition-opacity duration-[var(--duration-feedback)] hover:opacity-90"
                 >
-                  Learn
+                  Begin Lesson
                 </button>
               </div>
 
               {learnedStats.learnedCount === 0 && (
                 <p className="mb-4 text-[14px] italic text-[var(--accent)]">
-                  Click Learn to start learning your first kanji.
+                  Click the 'Learn' button to study your first kanji
                 </p>
               )}
 
@@ -376,7 +376,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {learnedStats.learnedKanji.length === 0 ? (
               <div className="my-10 flex flex-col items-center text-center">
                 <p className="text-[17px] text-[var(--text-muted)]">
-                  Learn at least one kanji from the progression tree before starting custom study.
+                  You need to learn at least one kanji before you can use custom study!
                 </p>
                 <button
                   type="button"

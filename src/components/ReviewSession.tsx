@@ -617,7 +617,7 @@ export const ReviewSession: React.FC<ReviewSessionProps> = ({
               className="flex items-center gap-2 rounded-[var(--radius)] border border-[var(--line-strong)] bg-transparent px-5 py-3 text-[16px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
             >
               <BarChart2 className="h-4 w-4 text-[var(--accent)]" />
-              <span>Check statistics</span>
+              <span>Check stats</span>
             </button>
 
             <button
@@ -685,7 +685,6 @@ export const ReviewSession: React.FC<ReviewSessionProps> = ({
         {isAnswered && isSelected && !c.isCorrect && (
           <span className="ml-2.5 inline-flex items-center gap-1 text-[12px] font-normal text-[var(--error)]">
             <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Incorrect</span>
           </span>
         )}
       </button>
@@ -777,7 +776,7 @@ export const ReviewSession: React.FC<ReviewSessionProps> = ({
                         onClick={() => setShowExtraReadings((v) => !v)}
                         className="inline-flex items-center gap-1.5 text-[14px] italic text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
                       >
-                        <span>Additional readings ({extraReadings.length})</span>
+                        <span>Other readings ({extraReadings.length})</span>
                         {showExtraReadings ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
@@ -843,22 +842,6 @@ export const ReviewSession: React.FC<ReviewSessionProps> = ({
                 <span className="font-kanji text-[88px] font-normal leading-none text-[var(--text)] sm:text-[120px]">
                   {currentItem.kanji.character}
                 </span>
-                {audioEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const primary = getKanjiPrimaryReading(currentItem.kanji!);
-                      speakJapanese(
-                        primary !== '—' ? primary : currentItem.kanji!.character,
-                        audioEnabled
-                      );
-                    }}
-                    className="mt-5 flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-1.5 text-[14px] text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                    <span>Audio</span>
-                  </button>
-                )}
               </div>
 
               <div className="mx-auto mt-10 grid max-w-[600px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -923,16 +906,6 @@ export const ReviewSession: React.FC<ReviewSessionProps> = ({
                     currentItem.word.expression
                   )}
                 </div>
-                {audioEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => speakJapanese(currentItem.word!.expression, audioEnabled)}
-                    className="mt-5 flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-1.5 text-[14px] text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                    <span>Audio</span>
-                  </button>
-                )}
               </div>
 
               <div className="mx-auto mt-10 grid max-w-[600px] grid-cols-1 gap-3 sm:grid-cols-2">

@@ -77,13 +77,13 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         </div>
 
         <p className="mt-2 text-[14px] italic text-[var(--text-muted)]">
-          N5 is free. Unlock N4–N1 kanji, handwriting, and vocabulary.
+          N5 is completely free! Unlock N4–N1 kanji, handwriting, and vocabulary.
         </p>
 
         {!user ? (
           <div className="mt-6 rounded-[var(--radius)] bg-[var(--bg)] p-4">
             <p className="text-[14px] text-[var(--text-muted)]">
-              Sign in with Google first.
+              Sign in with Google first
             </p>
             <button
               type="button"

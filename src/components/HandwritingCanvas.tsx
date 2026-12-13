@@ -704,11 +704,11 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         {isFinished ? (
           totalMistakes === 0 && hintsUsed === 0 ? (
             <span className="text-[var(--accent)]">
-              All strokes clean — advancing
+              Kanpeki desu!
             </span>
           ) : (
             <span className="text-[var(--error)]">
-              Completed with {totalMistakes} mistake{totalMistakes === 1 ? '' : 's'} — will review again
+              {totalMistakes} mistake{totalMistakes === 1 ? '' : 's'}...
             </span>
           )
         ) : feedbackMsg ? (
@@ -725,46 +725,77 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
         <button
           type="button"
           onClick={handleHint}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          aria-label="Hint — highlight the next stroke"
+          title="Hint — highlight the next stroke"
+          className="group relative flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          <Lightbulb className="h-3.5 w-3.5" />
-          <span>Hint</span>
+          <Lightbulb className="h-4 w-4" />
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Hint · show next stroke
+          </span>
         </button>
 
         <button
           type="button"
           onClick={handleReplayAll}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          aria-label="Replay stroke order"
+          title="Replay stroke order"
+          className="group relative flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          <Play className="h-3.5 w-3.5" />
-          <span>Replay</span>
+          <Play className="h-4 w-4" />
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Replay stroke order
+          </span>
         </button>
 
         <button
           type="button"
           onClick={handleUndo}
           disabled={completedStrokes.length === 0}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] disabled:opacity-40"
+          aria-label="Undo last stroke"
+          title="Undo last stroke"
+          className="group relative flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-40 disabled:hover:border-[var(--line)] disabled:hover:bg-[var(--surface)]"
         >
-          <Undo2 className="h-3.5 w-3.5" />
-          <span>Undo</span>
+          <Undo2 className="h-4 w-4" />
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Undo last stroke
+          </span>
         </button>
 
         <button
           type="button"
           onClick={handleClear}
-          className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
+          aria-label="Clear canvas"
+          title="Clear canvas"
+          className="group relative flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          <Eraser className="h-3.5 w-3.5" />
-          <span>Clear</span>
+          <Eraser className="h-4 w-4" />
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Clear the canvas
+          </span>
         </button>
 
         {stage !== 3 && onGuideOpacityChange && (
-          <label className="flex items-center gap-2 rounded-[var(--radius)] bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text-muted)]">
-            <Eye className="h-3.5 w-3.5" />
-            <span>Guide</span>
+          <label
+            title="Guide outline opacity"
+            className="group relative flex h-10 items-center gap-2 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] px-3 text-[var(--text-muted)] transition-colors hover:border-[var(--line-strong)]"
+          >
+            <Eye className="h-4 w-4 shrink-0" />
             <input
               type="range"
+              aria-label="Guide outline opacity"
               min="0.08"
               max="0.55"
               step="0.05"
@@ -772,6 +803,12 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
               onChange={(e) => onGuideOpacityChange(parseFloat(e.target.value))}
               className="w-16 accent-[var(--accent)]"
             />
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+            >
+              Adjust the opacity of guidelines
+            </span>
           </label>
         )}
 
@@ -779,10 +816,16 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
           <button
             type="button"
             onClick={onToggleSkipDrawing}
-            className="flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--surface)] px-3.5 py-2 text-[14px] font-normal text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            title="Skip drawing in study sessions"
+            className="group relative flex h-10 items-center gap-1.5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] px-3.5 text-[14px] font-normal text-[var(--text-muted)] transition-colors duration-[var(--duration-feedback)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Skip drawing</span>
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] text-[var(--text)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              Turn off writing canvas
+            </span>
           </button>
         )}
       </div>

@@ -214,7 +214,6 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
           </div>
 
           <p className="mt-5 text-[20px] italic font-normal text-[var(--text-muted)]">
-            One kanji at a time
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:max-w-[320px]">
@@ -232,7 +231,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                 onClick={onOpenKana}
                 className="flex w-full items-center justify-center rounded-[var(--radius)] border border-[var(--line-strong)] bg-[var(--bg)]/60 px-5 py-3.5 text-[17px] font-normal text-[var(--text)] transition-colors duration-[var(--duration-feedback)] hover:bg-[var(--surface-2)]"
               >
-                Practice Kana
+                Get started!
               </button>
             ) : (
               <button
